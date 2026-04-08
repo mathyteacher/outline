@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رياضيات المزرعة - المحيط</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+  :root{--green-dark:#2d6a4f;--green-mid:#40916c;--green-light:#74c69d;--green-pale:#d8f3dc;--yellow:#f9c74f;--orange:#f8961e;--red:#e63946;--brown:#8b5e3c;--brown-light:#c69c6d;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Tajawal',sans-serif;background:linear-gradient(180deg,#b7e4c7 0%,#d8f3dc 40%,#a7c957 100%);min-height:100vh;overflow-x:hidden;}
+  .bg-nature{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .cloud{position:absolute;background:white;border-radius:50px;opacity:.85;animation:cloudFloat linear infinite;}
+  .cloud::before,.cloud::after{content:'';position:absolute;background:white;border-radius:50%;}
+  .cloud:nth-child(1){width:120px;height:40px;top:8%;left:-130px;animation-duration:22s;}
+  .cloud:nth-child(1)::before{width:60px;height:60px;top:-30px;right:20px;}
+  .cloud:nth-child(1)::after{width:40px;height:40px;top:-20px;left:20px;}
+  .cloud:nth-child(2){width:90px;height:30px;top:15%;left:-100px;animation-duration:28s;animation-delay:5s;}
+  .cloud:nth-child(2)::before{width:50px;height:50px;top:-25px;right:10px;}
+  .cloud:nth-child(2)::after{width:35px;height:35px;top:-15px;left:15px;}
+  .cloud:nth-child(3){width:140px;height:45px;top:5%;left:-150px;animation-duration:35s;animation-delay:10s;}
+  .cloud:nth-child(3)::before{width:70px;height:70px;top:-35px;right:25px;}
+  .cloud:nth-child(3)::after{width:50px;height:50px;top:-20px;left:25px;}
+  @keyframes cloudFloat{from{transform:translateX(0)}to{transform:translateX(110vw)}}
+  .sun{position:fixed;top:30px;left:40px;width:70px;height:70px;background:radial-gradient(circle,#ffe066 60%,#ffd60a 100%);border-radius:50%;box-shadow:0 0 30px 10px #ffe06655;z-index:1;animation:sunPulse 3s ease-in-out infinite;}
+  @keyframes sunPulse{0%,100%{box-shadow:0 0 30px 10px #ffe06655}50%{box-shadow:0 0 50px 20px #ffe06699}}
+  .ground-strip{position:fixed;bottom:0;left:0;right:0;height:80px;background:linear-gradient(180deg,#a7c957 0%,#6a994e 100%);z-index:0;}
+  .grass-blade{position:absolute;bottom:75px;width:8px;height:22px;background:#52b788;border-radius:4px 4px 0 0;transform-origin:bottom center;animation:grassSway 2s ease-in-out infinite alternate;}
+  @keyframes grassSway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+  .screen{display:none;position:relative;z-index:10;min-height:100vh;padding:20px;flex-direction:column;align-items:center;justify-content:center;}
+  .screen.active{display:flex;}
+  .game-header{text-align:center;margin-bottom:14px;}
+  .game-header h1{font-size:1.9rem;font-weight:900;color:var(--green-dark);text-shadow:2px 2px 0 #fff,3px 3px 0 var(--green-light);margin-bottom:4px;}
+  .teacher-tag{display:inline-block;background:linear-gradient(90deg,var(--yellow),var(--orange));color:white;padding:4px 16px;border-radius:20px;font-size:.88rem;font-weight:700;box-shadow:0 3px 10px #f8961e44;}
+  .card{background:rgba(255,255,255,.93);border-radius:22px;padding:22px;box-shadow:0 8px 40px rgba(45,106,79,.18);border:3px solid var(--green-light);max-width:700px;width:100%;}
+  .card-title{font-size:1.35rem;font-weight:800;color:var(--green-dark);text-align:center;margin-bottom:12px;}
+  .btn{display:inline-block;padding:10px 22px;border-radius:50px;font-family:'Tajawal',sans-serif;font-size:1rem;font-weight:800;border:none;cursor:pointer;transition:all .2s;box-shadow:0 4px 15px rgba(0,0,0,.15);}
+  .btn:hover{transform:translateY(-3px) scale(1.04);}
+  .btn:active{transform:scale(.97);}
+  .btn-green{background:linear-gradient(135deg,var(--green-mid),var(--green-dark));color:white;}
+  .btn-yellow{background:linear-gradient(135deg,var(--yellow),var(--orange));color:white;}
+  .btn-red{background:linear-gradient(135deg,#e63946,#c1121f);color:white;}
+  .btn-blue{background:linear-gradient(135deg,#48cae4,#0096c7);color:white;}
+  /* WORD SEARCH */
+  .word-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;background:linear-gradient(135deg,#e9f5db,#d8f3dc);border-radius:18px;padding:14px;border:3px solid var(--green-light);}
+  .word-cell{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;border-radius:9px;background:white;cursor:pointer;transition:all .2s;color:var(--green-dark);border:2px solid var(--green-pale);position:relative;user-select:none;}
+  .word-cell .flower-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;opacity:.15;pointer-events:none;}
+  .word-cell:hover{background:#e9f5db;transform:scale(1.1);}
+  .word-cell.selected{background:var(--yellow);color:var(--brown);border-color:var(--orange);transform:scale(1.1);}
+  .word-cell.found{background:linear-gradient(135deg,var(--green-light),var(--green-mid));color:white;border-color:var(--green-dark);animation:foundPop .4s ease;}
+  @keyframes foundPop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1.1)}}
+  .flowers-deco{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0;}
+  .flower-deco{font-size:1.8rem;animation:flowerBounce 2s ease-in-out infinite;}
+  .flower-deco:nth-child(2n){animation-delay:.5s;}
+  .flower-deco:nth-child(3n){animation-delay:1s;}
+  @keyframes flowerBounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(10deg)}}
+  /* FENCE DRAG */
+  #fenceRect{cursor:grab;transition:filter .15s;}
+  #fenceRect:active{cursor:grabbing;}
+  #farmRulerWrap{touch-action:none;}
+  .rope-measure{text-align:center;font-size:1.4rem;font-weight:900;color:var(--brown);margin-top:8px;}
+  .rope-measure span{color:var(--green-dark);font-size:1.7rem;}
+  .rope-hint{text-align:center;color:#666;font-size:.88rem;margin-top:3px;}
+  @keyframes hintBlink{0%,100%{opacity:1}50%{opacity:.35}}
+  /* ANSWER */
+  .answer-row{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap;}
+  .answer-input{width:88px;padding:9px;font-size:1.25rem;font-weight:800;text-align:center;border:3px solid var(--green-light);border-radius:13px;font-family:'Tajawal',sans-serif;color:var(--green-dark);background:white;outline:none;transition:border .2s;}
+  .answer-input:focus{border-color:var(--green-mid);}
+  .answer-input.wrong{border-color:var(--red);animation:shake .4s;}
+  .answer-input.correct{border-color:var(--green-mid);background:#d8f3dc;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .feedback-box{border-radius:13px;padding:12px 16px;text-align:center;font-size:1rem;font-weight:700;margin-top:9px;display:none;}
+  .feedback-box.show{display:block;}
+  .feedback-box.correct-fb{background:linear-gradient(135deg,#d8f3dc,#b7e4c7);border:2px solid var(--green-mid);color:var(--green-dark);}
+  .feedback-box.wrong-fb{background:#fff0f3;border:2px solid var(--red);color:var(--red);}
+  .solution-box{background:linear-gradient(135deg,#fffbe6,#fff3cd);border:3px solid var(--yellow);border-radius:15px;padding:15px;margin-top:13px;display:none;text-align:center;}
+  .solution-box.show{display:block;animation:popIn .5s ease;}
+  .solution-box h3{color:var(--brown);font-size:1.1rem;margin-bottom:7px;}
+  .solution-line{font-size:1.2rem;font-weight:800;color:var(--green-dark);margin:5px 0;direction:ltr;}
+  .concept-box{background:linear-gradient(135deg,#e9f5db,#d8f3dc);border:3px solid var(--green-mid);border-radius:18px;padding:16px;text-align:center;font-size:1.05rem;font-weight:700;color:var(--green-dark);display:none;}
+  .concept-box.show{display:block;animation:popIn .5s ease;}
+  @keyframes popIn{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+  .progress-bar-wrap{width:100%;max-width:480px;background:rgba(255,255,255,.5);border-radius:20px;height:12px;overflow:hidden;margin:5px auto;border:2px solid var(--green-light);}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--green-light),var(--green-mid),var(--green-dark));border-radius:20px;transition:width .6s ease;}
+  .stars-row{display:flex;gap:6px;justify-content:center;margin:5px 0;}
+  .star{font-size:1.4rem;filter:grayscale(1);transition:filter .3s;}
+  .star.earned{filter:grayscale(0);animation:starPop .4s ease;}
+  @keyframes starPop{0%{transform:scale(0)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
+  .phase-badge{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--green-mid),var(--green-dark));color:white;border-radius:50px;padding:7px 17px;font-size:.97rem;font-weight:800;margin-bottom:11px;box-shadow:0 4px 15px rgba(45,106,79,.3);}
+  .timer-circle{position:relative;width:85px;height:85px;}
+  .timer-circle svg{transform:rotate(-90deg);}
+  .timer-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--green-dark);}
+  .t-sq{width:52px;height:52px;border:3px solid var(--green-dark);border-radius:4px;background:var(--green-pale);}
+  .t-empty{width:52px;height:52px;background:transparent;}
+  #drawCanvas{border:3px dashed var(--green-mid);border-radius:13px;background:#f8fff8;cursor:crosshair;touch-action:none;display:block;max-width:100%;}
+  .modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px;}
+  .modal-inner{background:white;border-radius:22px;padding:24px;max-width:440px;width:100%;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto;}
+  .emoji-burst{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;}
+  .emoji-particle{position:absolute;font-size:2rem;animation:particleFly 1.5s ease-out forwards;}
+  @keyframes particleFly{0%{transform:translateY(0) rotate(0) scale(1);opacity:1}100%{transform:translateY(-300px) rotate(720deg) scale(.3);opacity:0}}
+  .underline-red{border-bottom:3px solid var(--red);padding-bottom:1px;color:var(--red);}
+  .rect-svg-container{text-align:center;margin:12px 0;}
+  @media(max-width:480px){
+    .word-cell{width:33px;height:33px;font-size:.9rem;}
+    .word-grid{padding:10px;gap:3px;}
+    .game-header h1{font-size:1.5rem;}
+    .card{padding:14px;}
+    .t-sq,.t-empty{width:43px;height:43px;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-nature">
+  <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+  <div class="ground-strip" id="groundStrip"></div>
+</div>
+<div class="sun"></div>
+<div class="emoji-burst" id="emojiBurst"></div>
+
+<!-- ══════════ SCREEN 0: WORD SEARCH ══════════ -->
+<div id="screen0" class="screen active">
+  <div class="game-header">
+    <h1>🌸 رياضيات المزرعة 🌸</h1>
+    <div class="teacher-tag">إعداد الأستاذة: عذراء اليحمدي</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%"></div></div>
+  <div class="card" style="max-width:560px">
+    <div class="card-title">🔍 ابحثي عن كلمة "المحيط" بين الزهور!</div>
+    <div class="flowers-deco">
+      <span class="flower-deco">🌺</span><span class="flower-deco">🌸</span><span class="flower-deco">🌼</span>
+      <span class="flower-deco">🌻</span><span class="flower-deco">🌹</span><span class="flower-deco">🌷</span><span class="flower-deco">💐</span>
+    </div>
+    <div class="word-grid" id="wordGrid"></div>
+    <div style="text-align:center;margin-top:11px;color:#666;font-size:.88rem">💡 اضغطي على كل حرف من كلمة "المحيط" بالترتيب</div>
+    <div id="wordSearchFeedback" class="feedback-box" style="margin-top:9px"></div>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 1: ROPE RULER ══════════ -->
+<div id="screen1" class="screen">
+  <div class="game-header">
+    <h1>🚜 مزرعة المحيط 🌾</h1>
+    <div class="teacher-tag">إعداد الأستاذة: عذراء اليحمدي</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:25%"></div></div>
+  <div class="stars-row"><span class="star" id="s1a">⭐</span><span class="star" id="s1b">⭐</span><span class="star" id="s1c">⭐</span></div>
+  <div class="phase-badge">🌱 المرحلة الأولى: قيسي طول السياج</div>
+
+  <div class="card">
+    <div class="card-title">🏡 مزرعة يحيط بها سور بني</div>
+    <p style="text-align:center;color:#555;margin-bottom:6px">
+      طول المزرعة: <b style="color:var(--green-dark)">٧ سم</b> &nbsp;|&nbsp; عرضها: <b style="color:var(--green-dark)">٣ سم</b>
+    </p>
+
+    <!-- Farm + Ruler combined SVG -->
+    <p style="text-align:center;color:var(--brown);font-weight:700;margin:6px 0 4px">
+      🪢 اسحبي السياج البني من حول المزرعة نحو المسطرة!
+    </p>
+    <div id="farmRulerWrap" style="position:relative;width:100%;max-width:480px;margin:0 auto;touch-action:none;user-select:none;">
+      <svg id="farmRulerSvg" width="100%" viewBox="0 0 480 340" style="display:block;overflow:visible;">
+        <defs>
+          <linearGradient id="grassG2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#90be6d"/><stop offset="100%" stop-color="#74a65a"/>
+          </linearGradient>
+          <linearGradient id="skyG2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#cce8ff"/><stop offset="100%" stop-color="#e8f8e8"/>
+          </linearGradient>
+          <!-- Rope stripe pattern -->
+          <pattern id="ropePattern" x="0" y="0" width="16" height="1" patternUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="8" height="1" fill="#8b5e3c"/>
+            <rect x="8" y="0" width="8" height="1" fill="#c69c6d"/>
+          </pattern>
+        </defs>
+
+        <!-- ── FARM (top area) ── -->
+        <rect x="20" y="10" width="440" height="185" rx="14" fill="url(#skyG2)"/>
+        <rect x="50" y="30" width="380" height="148" rx="4" fill="url(#grassG2)"/>
+        <!-- Animals & plants -->
+        <text x="110" y="120" font-size="28">🐄</text>
+        <text x="200" y="108" font-size="24">🌾</text>
+        <text x="280" y="126" font-size="26">🐔</text>
+        <text x="360" y="112" font-size="22">🌻</text>
+        <text x="68"  y="162" font-size="18">🌿</text>
+        <text x="390" y="162" font-size="18">🌿</text>
+
+        <!-- Fence drawn as individual segments so we can animate/morph -->
+        <!-- We'll draw the fence outline as a single polyline path -->
+        <rect id="fenceRect" x="30" y="18" width="420" height="172" rx="6"
+              fill="none" stroke="#8b5e3c" stroke-width="20"
+              style="cursor:grab;filter:drop-shadow(0 0 0px gold)"/>
+        <rect x="30" y="18" width="420" height="172" rx="6"
+              fill="none" stroke="#6b3a1f" stroke-width="2" pointer-events="none"/>
+
+        <!-- Dimension labels on farm -->
+        <text x="240" y="12" text-anchor="middle" font-size="13" font-weight="bold" fill="#2d6a4f" font-family="Tajawal">٧ سم</text>
+        <text x="462" y="108" text-anchor="start" font-size="13" font-weight="bold" fill="#2d6a4f" font-family="Tajawal">٣سم</text>
+
+        <!-- Drag hint arrow (hidden once dragging starts) -->
+        <g id="dragHintArrow">
+          <text x="240" y="205" text-anchor="middle" font-size="13" fill="#8b5e3c" font-family="Tajawal" font-weight="700">👇 اسحبي السياج للأسفل</text>
+          <text x="240" y="222" text-anchor="middle" font-size="20" fill="#8b5e3c">⬇️</text>
+        </g>
+
+        <!-- ── RULER (bottom area) ── -->
+        <g id="rulerGroup" transform="translate(20,255)">
+          <!-- Ruler body -->
+          <rect x="0" y="0" width="440" height="38" rx="5" fill="#fffbe6" stroke="#c69c6d" stroke-width="2"/>
+          <!-- Tick marks & labels drawn by JS -->
+          <g id="rulerTicks2"></g>
+        </g>
+
+        <!-- Rope on ruler (starts width=0, grows as user drags) -->
+        <rect id="rupeOnRuler" x="20" y="258" width="0" height="32" rx="4"
+              fill="url(#ropePattern)" stroke="#6b3a1f" stroke-width="1.5"
+              pointer-events="none" opacity="0"/>
+
+        <!-- Animated rope "unpeeling" line from fence to ruler -->
+        <line id="ropeThread" x1="240" y1="18" x2="240" y2="255"
+              stroke="#8b5e3c" stroke-width="4" stroke-dasharray="6,4"
+              opacity="0" pointer-events="none"/>
+
+        <!-- Measurement label on ruler -->
+        <text id="rulerLabel" x="240" y="315" text-anchor="middle"
+              font-size="15" font-weight="900" fill="#8b5e3c" font-family="Tajawal"
+              opacity="0">اسحبي ⬇️</text>
+      </svg>
+    </div>
+
+    <div class="rope-measure" id="ropeMeasure" style="margin-top:4px">اسحبي السياج 👆</div>
+    <div class="rope-hint" id="ropeHint" style="animation:hintBlink 2s ease-in-out infinite">⬇️ اسحبي السياج نحو المسطرة لتقيسيه</div>
+
+    <div class="answer-row">
+      <span style="font-weight:800;font-size:1rem;color:var(--green-dark)">طول السياج الكلي =</span>
+      <input class="answer-input" id="fenceAnswer" type="number" placeholder="؟" min="1">
+      <span style="font-weight:800;color:var(--green-dark)">سم</span>
+      <button class="btn btn-green" onclick="checkFenceAnswer()">تحقق ✅</button>
+    </div>
+    <div id="fenceFeedback" class="feedback-box"></div>
+
+    <div id="conceptBox1" class="concept-box" style="margin-top:13px">
+      <div style="font-size:1.25rem;margin-bottom:9px">🧱 إذن <b>المحيط</b> هو الجدار الذي <b>حول</b> الشكل</div>
+      <button class="btn btn-yellow" onclick="showOctagonModal()">🪞 مثال: إطار مرآة</button>
+    </div>
+  </div>
+</div>
+
+<!-- OCTAGON MODAL -->
+<div class="modal-overlay" id="octagonModal">
+  <div class="modal-inner">
+    <button onclick="closeOctagonModal()" style="position:absolute;top:10px;left:12px;background:none;border:none;font-size:1.4rem;cursor:pointer">✕</button>
+    <div style="text-align:center">
+      <div class="card-title">🪞 إطار مرآة ثماني منتظم</div>
+      <p style="color:#555;margin-bottom:9px">طول كل ضلع = <b style="color:var(--green-dark)">٣ سم</b></p>
+      <svg width="170" height="170" viewBox="0 0 200 200" style="filter:drop-shadow(0 5px 14px rgba(0,0,0,.15))">
+        <defs>
+          <linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b7e4c7"/><stop offset="100%" stop-color="#74c69d"/></linearGradient>
+          <linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c69c6d"/><stop offset="100%" stop-color="#8b5e3c"/></linearGradient>
+        </defs>
+        <polygon points="70,18 130,18 170,58 170,142 130,182 70,182 30,142 30,58" fill="url(#og)" stroke="url(#fg)" stroke-width="14"/>
+        <polygon points="75,30 125,30 158,63 158,137 125,170 75,170 42,137 42,63" fill="#e0f7fa" stroke="#90e0ef" stroke-width="2"/>
+        <line x1="60" y1="50" x2="140" y2="150" stroke="white" stroke-width="3" opacity=".4"/>
+        <text x="100" y="12" text-anchor="middle" font-size="11" fill="#555" font-family="Tajawal">٣سم</text>
+        <text x="100" y="198" text-anchor="middle" font-size="11" fill="#555" font-family="Tajawal">٣سم</text>
+        <text x="12" y="104" text-anchor="middle" font-size="10" fill="#555" font-family="Tajawal">٣سم</text>
+        <text x="188" y="104" text-anchor="middle" font-size="10" fill="#555" font-family="Tajawal">٣سم</text>
+      </svg>
+      <p style="margin-top:7px;color:var(--brown);font-weight:700">كم يساوي طول الإطار (المحيط)؟</p>
+      <div class="answer-row" style="justify-content:center">
+        <input class="answer-input" id="octAnswer" type="number" placeholder="؟" min="1">
+        <span style="font-weight:800">سم</span>
+        <button class="btn btn-green" onclick="checkOctAnswer()">تحقق ✅</button>
+      </div>
+      <div id="octFeedback" class="feedback-box" style="margin-top:8px"></div>
+      <div id="octSolution" class="solution-box">
+        <h3>✨ الإجابة الصحيحة!</h3>
+        <div class="solution-line">٣+٣+٣+٣+٣+٣+٣+٣ = ٢٤ سم</div>
+        <div style="margin:9px 0;background:#e9f5db;border-radius:11px;padding:11px;text-align:right;line-height:2">
+          <b style="color:var(--green-dark)">💡 حل آخر:</b><br>
+          لأنه ثماني منتظم إذن أضلاعه <b>متساوية</b><br>
+          المحيط = ٨ × ٣ = <b style="color:var(--green-dark);font-size:1.15rem">٢٤ سم</b>
+        </div>
+        <button class="btn btn-green" style="margin-top:7px" onclick="goToScreen2()">المرحلة الثانية 🌿</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 2: T-SHAPE THINKING ══════════ -->
+<div id="screen2" class="screen">
+  <div class="game-header">
+    <h1>💭 تفكير وتحدٍّ!</h1>
+    <div class="teacher-tag">إعداد الأستاذة: عذراء اليحمدي</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:60%"></div></div>
+  <div class="stars-row">
+    <span class="star earned">⭐</span><span class="star earned">⭐</span><span class="star" id="s2c">⭐</span>
+  </div>
+  <div class="phase-badge">🌿 المرحلة الثانية: ماذا لو...؟</div>
+  <div class="card" style="max-width:680px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap;justify-content:center">
+      <div class="timer-circle">
+        <svg width="85" height="85">
+          <circle cx="42" cy="42" r="38" fill="none" stroke="#e9f5db" stroke-width="8"/>
+          <circle id="timerCircle" cx="42" cy="42" r="38" fill="none" stroke="var(--green-mid)"
+            stroke-width="8" stroke-dasharray="239" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <div class="timer-text" id="timerText">60</div>
+      </div>
+      <div style="flex:1;min-width:170px">
+        <div style="font-size:1.15rem;font-weight:800;color:var(--green-dark)">⏱️ دقيقة تفكير!</div>
+        <div style="color:var(--brown);font-weight:700">ماذا لو... لديكِ الشكل المقابل</div>
+        <div style="font-weight:700;color:var(--green-dark)">ما هو محيط الشكل؟</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;justify-content:center">
+      <!-- T-shape: 3 squares in bottom row, 1 square above the MIDDLE one -->
+      <div style="text-align:center">
+        <p style="font-weight:700;color:var(--green-dark);margin-bottom:7px">الشكل:</p>
+        <div style="display:inline-grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:3px">
+          <!-- Row 0: empty, top-sq, empty -->
+          <div class="t-empty"></div>
+          <div class="t-sq"></div>
+          <div class="t-empty"></div>
+          <!-- Row 1: sq, sq, sq -->
+          <div class="t-sq"></div>
+          <div class="t-sq"></div>
+          <div class="t-sq"></div>
+        </div>
+      </div>
+
+      <div style="flex:1;min-width:195px">
+        <p style="font-weight:700;color:var(--brown);margin-bottom:5px">✏️ ارسمي أو اكتبي إجابتك:</p>
+        <canvas id="drawCanvas" width="245" height="152"></canvas>
+        <div style="display:flex;gap:7px;margin-top:6px;flex-wrap:wrap">
+          <button class="btn btn-green" onclick="clearCanvas()" style="padding:7px 13px;font-size:.83rem">🧹 مسح</button>
+          <select id="drawColor" style="border-radius:8px;border:2px solid var(--green-light);padding:5px;font-family:Tajawal">
+            <option value="#2d6a4f">أخضر</option>
+            <option value="#e63946">أحمر</option>
+            <option value="#f9c74f">أصفر</option>
+            <option value="#7209b7">بنفسجي</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:13px">
+      <button class="btn btn-red" id="showAnswerBtn2" onclick="showScreen2Answer()">👁️ إظهار الإجابة</button>
+    </div>
+
+    <div id="screen2Answer" style="display:none;margin-top:13px;animation:popIn .5s ease">
+      <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;justify-content:center;margin-bottom:11px">
+        <div style="text-align:center">
+          <p style="font-weight:700;color:var(--green-dark);margin-bottom:6px">المحيط (باللون الأحمر):</p>
+          <!--
+            T-shape answer:
+            top-center: col=1 → x=63,y=10  w=50,h=50
+            bottom-left: col=0 → x=10,y=63
+            bottom-mid:  col=1 → x=63,y=63
+            bottom-right: col=2 → x=116,y=63
+            Perimeter path: walk outside clockwise from top-left of top-center
+          -->
+          <svg width="180" height="130" viewBox="0 0 180 130">
+            <!-- Squares fill -->
+            <rect x="63" y="10" width="50" height="50" fill="#d8f3dc" stroke="#2d6a4f" stroke-width="2"/>
+            <rect x="10" y="63" width="50" height="50" fill="#d8f3dc" stroke="#2d6a4f" stroke-width="2"/>
+            <rect x="63" y="63" width="50" height="50" fill="#d8f3dc" stroke="#2d6a4f" stroke-width="2"/>
+            <rect x="116" y="63" width="50" height="50" fill="#d8f3dc" stroke="#2d6a4f" stroke-width="2"/>
+            <!-- Perimeter in red -->
+            <!-- top of top-center -->
+            <line x1="63" y1="10" x2="113" y2="10" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+            <!-- right of top-center down to junction -->
+            <line x1="113" y1="10" x2="113" y2="63" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+            <!-- top of bottom-right -->
+            <line x1="113" y1="63" x2="166" y2="63" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+            <!-- right of bottom-right -->
+            <line x1="166" y1="63" x2="166" y2="113" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+            <!-- bottom of all bottom squares -->
+            <line x1="166" y1="113" x2="10" y2="113" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+            <!-- left of bottom-left -->
+            <line x1="10" y1="113" x2="10" y2="63" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+            <!-- top of bottom-left -->
+            <line x1="10" y1="63" x2="63" y2="63" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+            <!-- left of top-center (going up) -->
+            <line x1="63" y1="63" x2="63" y2="10" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div style="flex:1;min-width:175px;padding-top:12px">
+          <div style="background:#fff0f3;border:2px solid var(--red);border-radius:13px;padding:12px;font-size:.97rem;line-height:1.9;text-align:right">
+            المحيط =<br>
+            ١+١+١+١+١+١+١+١+١+١ = <b style="color:var(--red)">١٠ وحدات</b>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;background:linear-gradient(135deg,#e9f5db,#d8f3dc);border-radius:13px;padding:13px;border:2px solid var(--green-mid)">
+        <span style="font-size:1.1rem;font-weight:800;color:var(--green-dark)">
+          إذن المحيط هو الجدران الخارجية <span class="underline-red">فقط</span>
+        </span>
+      </div>
+      <div style="text-align:center;margin-top:13px">
+        <button class="btn btn-green" onclick="goToScreen3()">المرحلة الثالثة 🌻</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 3: RECTANGLE ══════════ -->
+<div id="screen3" class="screen">
+  <div class="game-header">
+    <h1>📐 محيط المستطيل</h1>
+    <div class="teacher-tag">إعداد الأستاذة: عذراء اليحمدي</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:80%"></div></div>
+  <div class="stars-row">
+    <span class="star earned">⭐</span><span class="star earned">⭐</span><span class="star earned">⭐</span>
+  </div>
+  <div class="phase-badge">🌻 المرحلة الثالثة: المستطيل</div>
+
+  <div class="card">
+    <div class="card-title">كم يساوي محيط المستطيل المقابل؟</div>
+    <!-- Rectangle 9×3 -->
+    <div class="rect-svg-container">
+      <svg width="310" height="115" viewBox="0 0 310 115">
+        <defs>
+          <linearGradient id="rg1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#b7e4c7"/><stop offset="100%" stop-color="#74c69d"/>
+          </linearGradient>
+        </defs>
+        <rect x="22" y="20" width="266" height="74" rx="8" fill="url(#rg1)" stroke="#2d6a4f" stroke-width="4"/>
+        <text x="155" y="14" text-anchor="middle" font-size="14" font-weight="bold" fill="#2d6a4f" font-family="Tajawal">٩ سم</text>
+        <text x="155" y="110" text-anchor="middle" font-size="14" font-weight="bold" fill="#2d6a4f" font-family="Tajawal">٩ سم</text>
+        <text x="7" y="61" text-anchor="middle" font-size="13" font-weight="bold" fill="#2d6a4f" font-family="Tajawal">٣سم</text>
+        <text x="303" y="61" text-anchor="middle" font-size="13" font-weight="bold" fill="#2d6a4f" font-family="Tajawal">٣سم</text>
+        <circle cx="22" cy="20" r="4" fill="#2d6a4f"/><circle cx="288" cy="20" r="4" fill="#2d6a4f"/>
+        <circle cx="22" cy="94" r="4" fill="#2d6a4f"/><circle cx="288" cy="94" r="4" fill="#2d6a4f"/>
+      </svg>
+    </div>
+    <div class="answer-row">
+      <span style="font-weight:800;color:var(--green-dark)">المحيط =</span>
+      <input class="answer-input" id="rectAnswer" type="number" placeholder="؟" min="1">
+      <span style="font-weight:800">سم</span>
+      <button class="btn btn-green" onclick="checkRectAnswer()">تحقق ✅</button>
+    </div>
+    <div id="rectFeedback" class="feedback-box"></div>
+
+    <div id="rectSolution" class="solution-box">
+      <h3>✨ الحل!</h3>
+      <div style="background:white;border-radius:11px;padding:11px;line-height:2;text-align:right">
+        <div style="color:#666">المحيط = مجموع أطوال أضلاع الشكل</div>
+        <div class="solution-line">٩ + ٩ + ٣ + ٣ = ٢٤ سم</div>
+        <hr style="border:1px dashed #ccc;margin:7px 0">
+        <div style="color:#666;font-weight:600">📝 ملاحظة:</div>
+        <div style="color:#333;line-height:2">
+          لدينا ٩ و ٩ = طولان &nbsp;|&nbsp; ٣ و ٣ = عرضان<br>
+          أي: <b style="color:var(--green-dark)">٢ × (٩ + ٣) = ٢ × ١٢ = ٢٤ سم</b><br>
+          <b style="color:var(--green-dark)">٢ × (الطول + العرض)</b>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:12px">
+        <button class="btn btn-blue" id="goBonusBtn" onclick="showBonusSection()">🌟 السؤال الإضافي</button>
+      </div>
+    </div>
+
+    <!-- BONUS -->
+    <div id="bonusSection" style="display:none;margin-top:15px;border-top:2px dashed var(--yellow);padding-top:15px">
+      <div style="font-size:1.05rem;font-weight:800;color:var(--brown);margin-bottom:9px;text-align:center">🌟 سؤال إضافي:</div>
+      <div class="rect-svg-container">
+        <svg width="272" height="102" viewBox="0 0 272 102">
+          <defs>
+            <linearGradient id="rg2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff3cd"/><stop offset="100%" stop-color="#ffe8a1"/>
+            </linearGradient>
+          </defs>
+          <rect x="18" y="17" width="236" height="66" rx="8" fill="url(#rg2)" stroke="#f8961e" stroke-width="4"/>
+          <text x="136" y="11" text-anchor="middle" font-size="13" font-weight="bold" fill="#f8961e" font-family="Tajawal">٨ سم</text>
+          <text x="136" y="99" text-anchor="middle" font-size="13" font-weight="bold" fill="#f8961e" font-family="Tajawal">٨ سم</text>
+          <text x="6" y="54" text-anchor="middle" font-size="13" font-weight="bold" fill="#f8961e" font-family="Tajawal">٤سم</text>
+          <text x="265" y="54" text-anchor="middle" font-size="13" font-weight="bold" fill="#f8961e" font-family="Tajawal">٤سم</text>
+          <circle cx="18" cy="17" r="3" fill="#f8961e"/><circle cx="254" cy="17" r="3" fill="#f8961e"/>
+          <circle cx="18" cy="83" r="3" fill="#f8961e"/><circle cx="254" cy="83" r="3" fill="#f8961e"/>
+        </svg>
+      </div>
+      <div style="text-align:center;color:var(--brown);font-weight:700;margin-bottom:9px">أوجدي محيط المستطيل المقابل:</div>
+      <div class="answer-row">
+        <input class="answer-input" id="bonusAnswer" type="number" placeholder="؟" min="1">
+        <span style="font-weight:800">سم</span>
+        <button class="btn btn-yellow" onclick="checkBonusAnswer()">تحقق ✅</button>
+      </div>
+      <div id="bonusFeedback" class="feedback-box"></div>
+      <div id="bonusSolution" class="solution-box">
+        <h3>🎉 ممتاز!</h3>
+        <div class="solution-line">٨ + ٨ + ٤ + ٤ = ٢٤ سم</div>
+        <div style="color:#555;margin-top:5px">أو: ٢ × (٨ + ٤) = ٢ × ١٢ = ٢٤ سم</div>
+      </div>
+      <div id="finalStarRow" style="display:none;text-align:center;margin-top:17px">
+        <div style="font-size:1.9rem;margin-bottom:6px">🌟🌟🌟 أحسنتِ! 🌟🌟🌟</div>
+        <div style="font-size:1.05rem;color:var(--green-dark);font-weight:700">انتهى الدرس! عمل رائع يا نجمة! 🌸</div>
+        <button class="btn btn-green" style="margin-top:11px" onclick="location.reload()">🔄 إعادة اللعبة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── GRASS ── */
+window.addEventListener('DOMContentLoaded',()=>{
+  const g=document.getElementById('groundStrip');
+  for(let i=0;i<40;i++){
+    const b=document.createElement('div');b.className='grass-blade';
+    b.style.cssText=`left:${i*2.5+Math.random()}%;height:${16+Math.random()*14}px;animation-duration:${1.5+Math.random()}s;animation-delay:${Math.random()*2}s`;
+    g.appendChild(b);
+  }
+  buildRuler();
+  buildWordGrid();
+  setTimeout(()=>playChime(),500);
+});
+
+/* ── AUDIO ── */
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+let actx;
+function aC(){if(!actx)actx=new AudioCtx();return actx;}
+function tone(f,d=.15,t='sine',v=.3){
+  try{const c=aC(),o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);o.type=t;o.frequency.value=f;
+    g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);
+    o.start(c.currentTime);o.stop(c.currentTime+d);}catch(e){}
+}
+function playSuccess(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*100));}
+function playWrong(){[300,250].forEach((f,i)=>setTimeout(()=>tone(f,.2,'sawtooth',.2),i*150));}
+function playClick(){tone(800,.08,'sine',.15);}
+function playFound(){[440,550,660].forEach((f,i)=>setTimeout(()=>tone(f,.15),i*80));}
+function playChime(){[523,659,784,1047,784].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.25),i*120));}
+
+/* ── BURST ── */
+function burst(emojis,count=14){
+  const c=document.getElementById('emojiBurst');
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');el.className='emoji-particle';
+    el.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.cssText=`left:${20+Math.random()*60}%;bottom:20%;animation-delay:${Math.random()*.5}s;font-size:${1.1+Math.random()*.9}rem`;
+    c.appendChild(el);setTimeout(()=>el.remove(),2000);
+  }
+}
+
+/* ── SCREENS ── */
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen'+n).classList.add('active');
+  window.scrollTo(0,0);playChime();
+}
+function earnStar(id){const el=document.getElementById(id);if(el)el.classList.add('earned');}
+
+/* ══════════════════════════════════
+   SCREEN 0 — WORD SEARCH
+══════════════════════════════════ */
+const TARGET=['ا','ل','م','ح','ي','ط'];
+const DECOYS=['ب','ت','ج','د','ر','س','ش','ك','ن','هـ','و','ي','ف','ق','ع','غ','خ','أ','ه'];
+const FLOWERS=['🌸','🌺','🌼','🌻','🌹','🌷','🌿','🍃'];
+const WORD_ROW=2, WORD_COLS=[1,2,3,4,5,6];
+const grid=[];
+for(let r=0;r<6;r++)for(let c=0;c<8;c++){
+  const idx=WORD_COLS.indexOf(c);
+  grid.push(r===WORD_ROW&&idx!==-1
+    ?{letter:TARGET[idx],isTarget:true,targetIdx:idx}
+    :{letter:DECOYS[Math.floor(Math.random()*DECOYS.length)],isTarget:false});
+}
+let selTargets=[],wordFound=false;
+function buildWordGrid(){
+  const wg=document.getElementById('wordGrid');
+  grid.forEach((cell,i)=>{
+    const div=document.createElement('div');div.className='word-cell';div.textContent=cell.letter;
+    const fb=document.createElement('div');fb.className='flower-bg';
+    fb.textContent=FLOWERS[Math.floor(Math.random()*FLOWERS.length)];
+    div.appendChild(fb);
+    div.addEventListener('click',()=>handleWord(i,div,cell));
+    wg.appendChild(div);
+  });
+}
+function handleWord(i,div,cell){
+  if(wordFound)return;playClick();
+  if(!cell.isTarget){div.style.background='#ffccd5';setTimeout(()=>div.style.background='',400);playWrong();return;}
+  if(cell.targetIdx!==selTargets.length){
+    document.querySelectorAll('.word-cell.selected').forEach(e=>e.classList.remove('selected'));
+    selTargets=[];div.style.background='#ffccd5';setTimeout(()=>div.style.background='',400);playWrong();return;
+  }
+  selTargets.push(i);div.classList.add('selected');playFound();
+  if(selTargets.length===TARGET.length){
+    wordFound=true;
+    document.querySelectorAll('.word-cell.selected').forEach(e=>{e.classList.remove('selected');e.classList.add('found');});
+    playSuccess();burst(['🌸','✨','⭐','🌺','💫']);
+    const fb=document.getElementById('wordSearchFeedback');
+    fb.className='feedback-box correct-fb show';fb.textContent='🎉 وجدتِ الكلمة! المحيط! لننطلق 🚀';
+    setTimeout(()=>showScreen(1),2000);
+  }
+}
+
+/* ══════════════════════════════════
+   SCREEN 1 — FENCE DRAG TO RULER
+   Farm perimeter = 2*(7+3) = 20 cm
+   Ruler: 0–20 cm
+══════════════════════════════════ */
+const RULER_CM=20;
+let fenceDragging=false, fenceDragStartY=0, fenceProgress=0; // 0..1
+
+function toAr(n){return n.toString().replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);}
+
+function buildRuler(){
+  const ticks=document.getElementById('rulerTicks2');
+  if(!ticks)return;
+  const W=440, perCm=W/RULER_CM;
+  for(let i=0;i<=RULER_CM;i++){
+    const x=i*perCm;
+    const big=i%5===0;
+    const ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1',x);ln.setAttribute('x2',x);
+    ln.setAttribute('y1','0');ln.setAttribute('y2',big?'28':'16');
+    ln.setAttribute('stroke','#8b5e3c');ln.setAttribute('stroke-width',big?'2':'1');
+    ticks.appendChild(ln);
+    if(big){
+      const tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+      tx.setAttribute('x',x);tx.setAttribute('y','38');
+      tx.setAttribute('text-anchor','middle');tx.setAttribute('font-size','11');
+      tx.setAttribute('fill','#6b3a1f');tx.setAttribute('font-family','Tajawal');
+      tx.setAttribute('font-weight','700');
+      tx.textContent=toAr(i)+'سم';ticks.appendChild(tx);
+    }
+  }
+  setupFenceDrag();
+}
+
+function setupFenceDrag(){
+  const fence=document.getElementById('fenceRect');
+  const svg=document.getElementById('farmRulerSvg');
+  if(!fence||!svg)return;
+
+  fence.addEventListener('mousedown',e=>{startFenceDrag(e.clientY);e.preventDefault();});
+  fence.addEventListener('touchstart',e=>{startFenceDrag(e.touches[0].clientY);e.preventDefault();},{passive:false});
+  document.addEventListener('mousemove',e=>{if(fenceDragging)moveFenceDrag(e.clientY);});
+  document.addEventListener('touchmove',e=>{if(fenceDragging){moveFenceDrag(e.touches[0].clientY);e.preventDefault();}},{passive:false});
+  document.addEventListener('mouseup',endFenceDrag);
+  document.addEventListener('touchend',endFenceDrag);
+}
+
+function startFenceDrag(cy){
+  fenceDragging=true;
+  fenceDragStartY=cy;
+  document.getElementById('fenceRect').style.cursor='grabbing';
+  document.getElementById('dragHintArrow').style.opacity='0';
+  document.getElementById('ropeThread').setAttribute('opacity','0.6');
+}
+
+function moveFenceDrag(cy){
+  const dy=cy-fenceDragStartY; // positive = dragging down
+  // Draggable range ~120px = full 20cm
+  const maxDy=130;
+  const raw=Math.max(0,Math.min(maxDy,dy));
+  fenceProgress=raw/maxDy; // 0..1
+
+  const cm=Math.round(fenceProgress*RULER_CM);
+
+  // Shrink fence stroke opacity as it "peels off"
+  const fenceOpacity=1-fenceProgress*0.85;
+  document.getElementById('fenceRect').setAttribute('stroke-opacity',fenceOpacity);
+  // Glow on fence
+  const glow=Math.round(fenceProgress*12);
+  document.getElementById('fenceRect').style.filter=`drop-shadow(0 0 ${glow}px #f9c74f)`;
+
+  // Grow rope on ruler
+  const rulerW=440;
+  const ropeW=(cm/RULER_CM)*rulerW;
+  const rope=document.getElementById('rupeOnRuler');
+  rope.setAttribute('width',ropeW);
+  rope.setAttribute('opacity', fenceProgress>0.05?'1':'0');
+
+  // Update thread line  
+  const threadX=20+ropeW/2;
+  const thread=document.getElementById('ropeThread');
+  thread.setAttribute('x1',threadX);thread.setAttribute('x2',threadX);
+  thread.setAttribute('opacity',fenceProgress>0.02?'0.5':'0');
+
+  // Update label
+  const lbl=document.getElementById('rulerLabel');
+  lbl.setAttribute('x', 20+ropeW/2);
+  lbl.setAttribute('opacity', fenceProgress>0.05?'1':'0');
+  lbl.textContent = cm>0 ? toAr(cm)+' سم' : 'اسحبي ⬇️';
+
+  // Update measure text
+  const display=document.getElementById('ropeMeasure');
+  const hint=document.getElementById('ropeHint');
+  if(cm>0){
+    display.innerHTML=`طول السياج على المسطرة: <span style="color:var(--green-dark);font-size:1.7rem">${toAr(cm)} سم</span>`;
+    hint.style.opacity = cm>=RULER_CM ? '0':'1';
+    hint.textContent='⬇️ استمري بالسحب...';
+  }
+
+  if(cm>=RULER_CM){
+    // Snap to full
+    finishFenceDrag();
+  }
+
+  tone(300+cm*15,.04,'sine',.07);
+}
+
+function endFenceDrag(){
+  if(!fenceDragging)return;
+  fenceDragging=false;
+  document.getElementById('fenceRect').style.cursor='grab';
+  // If not fully dragged, snap back or keep where it is
+  const cm=Math.round(fenceProgress*RULER_CM);
+  if(cm<RULER_CM){
+    document.getElementById('ropeHint').textContent='⬇️ اسحبي أكثر للوصول إلى ٢٠ سم!';
+  }
+}
+
+function finishFenceDrag(){
+  fenceDragging=false;
+  fenceProgress=1;
+  // Full rope on ruler
+  document.getElementById('rupeOnRuler').setAttribute('width','440');
+  document.getElementById('rupeOnRuler').setAttribute('opacity','1');
+  document.getElementById('fenceRect').setAttribute('stroke-opacity','0.15');
+  document.getElementById('fenceRect').style.filter='drop-shadow(0 0 14px #f9c74f)';
+  document.getElementById('ropeThread').setAttribute('opacity','0');
+  const lbl=document.getElementById('rulerLabel');
+  lbl.setAttribute('x','240');lbl.textContent='🎉 ٢٠ سم كامل!';lbl.setAttribute('opacity','1');
+  lbl.setAttribute('fill','#2d6a4f');
+  document.getElementById('ropeMeasure').innerHTML=`طول السياج على المسطرة: <span style="color:var(--green-dark);font-size:1.7rem">٢٠ سم</span>`;
+  document.getElementById('ropeHint').style.opacity='0';
+  playSuccess();burst(['🪢','⭐','🌾','✨']);
+}
+
+let fenceOk=false;
+function checkFenceAnswer(){
+  const val=parseInt(document.getElementById('fenceAnswer').value);
+  const fb=document.getElementById('fenceFeedback');
+  if(val===20){
+    fb.className='feedback-box correct-fb show';fb.textContent='🎉 ممتاز! طول السياج ٢٠ سم!';
+    playSuccess();burst(['🚜','🌾','⭐','🌸']);
+    document.getElementById('conceptBox1').classList.add('show');
+    document.getElementById('fenceAnswer').classList.add('correct');
+    if(!fenceOk){fenceOk=true;earnStar('s1a');}
+  }else{
+    fb.className='feedback-box wrong-fb show';fb.textContent='❌ حاولي مرة أخرى! اسحبي السياج لنهاية المسطرة';
+    playWrong();
+    document.getElementById('fenceAnswer').classList.add('wrong');
+    setTimeout(()=>document.getElementById('fenceAnswer').classList.remove('wrong'),600);
+  }
+}
+
+/* OCTAGON */
+function showOctagonModal(){playClick();document.getElementById('octagonModal').style.display='flex';}
+function closeOctagonModal(){document.getElementById('octagonModal').style.display='none';}
+let octOk=false;
+function checkOctAnswer(){
+  const val=parseInt(document.getElementById('octAnswer').value);
+  const fb=document.getElementById('octFeedback');
+  if(val===24){
+    fb.className='feedback-box correct-fb show';fb.textContent='🌟 صحيح! المحيط = ٢٤ سم!';
+    playSuccess();burst(['🪞','⭐','✨','🌟']);
+    document.getElementById('octSolution').classList.add('show');
+    if(!octOk){octOk=true;earnStar('s1b');}
+  }else{
+    fb.className='feedback-box wrong-fb show';fb.textContent='❌ حاولي مرة أخرى!';
+    playWrong();document.getElementById('octAnswer').classList.add('wrong');
+    setTimeout(()=>document.getElementById('octAnswer').classList.remove('wrong'),600);
+  }
+}
+function goToScreen2(){closeOctagonModal();showScreen(2);startTimer();}
+
+/* ══════════════════════════════════
+   SCREEN 2 — TIMER & DRAWING
+══════════════════════════════════ */
+let timerInt;
+function startTimer(){
+  let t=60;const circ=2*Math.PI*38; // 239
+  const circle=document.getElementById('timerCircle');
+  const txt=document.getElementById('timerText');
+  timerInt=setInterval(()=>{
+    t--;txt.textContent=t;
+    circle.style.strokeDashoffset=circ*(1-t/60);
+    if(t<=10)circle.style.stroke='#e63946';
+    if(t<=0){clearInterval(timerInt);txt.textContent='⏰';}
+  },1000);
+}
+
+let drawing=false,lx=0,ly=0;
+const canvas=document.getElementById('drawCanvas');
+const ctx2=canvas.getContext('2d');
+ctx2.lineWidth=3;ctx2.lineCap='round';
+
+function gp(e,c){const r=c.getBoundingClientRect();if(e.touches)return{x:e.touches[0].clientX-r.left,y:e.touches[0].clientY-r.top};return{x:e.offsetX,y:e.offsetY};}
+canvas.addEventListener('mousedown',e=>{drawing=true;const p=gp(e,canvas);lx=p.x;ly=p.y;});
+canvas.addEventListener('mousemove',e=>{if(!drawing)return;ctx2.strokeStyle=document.getElementById('drawColor').value;const p=gp(e,canvas);ctx2.beginPath();ctx2.moveTo(lx,ly);ctx2.lineTo(p.x,p.y);ctx2.stroke();lx=p.x;ly=p.y;});
+canvas.addEventListener('mouseup',()=>drawing=false);canvas.addEventListener('mouseleave',()=>drawing=false);
+canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=gp(e,canvas);lx=p.x;ly=p.y;},{passive:false});
+canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;ctx2.strokeStyle=document.getElementById('drawColor').value;const p=gp(e,canvas);ctx2.beginPath();ctx2.moveTo(lx,ly);ctx2.lineTo(p.x,p.y);ctx2.stroke();lx=p.x;ly=p.y;},{passive:false});
+canvas.addEventListener('touchend',()=>drawing=false);
+function clearCanvas(){ctx2.clearRect(0,0,canvas.width,canvas.height);playClick();}
+
+function showScreen2Answer(){
+  clearInterval(timerInt);playSuccess();burst(['💡','⭐','🌸','✨']);
+  document.getElementById('screen2Answer').style.display='block';
+  document.getElementById('showAnswerBtn2').style.display='none';
+  earnStar('s2c');
+}
+function goToScreen3(){showScreen(3);}
+
+/* ══════════════════════════════════
+   SCREEN 3 — RECTANGLE
+══════════════════════════════════ */
+let rectOk=false;
+function checkRectAnswer(){
+  const val=parseInt(document.getElementById('rectAnswer').value);
+  const fb=document.getElementById('rectFeedback');
+  if(val===24){
+    fb.className='feedback-box correct-fb show';fb.textContent='🎉 صحيح! المحيط = ٢٤ سم!';
+    playSuccess();burst(['📐','⭐','🌟','✨']);
+    document.getElementById('rectSolution').classList.add('show');
+    document.getElementById('rectAnswer').classList.add('correct');
+    if(!rectOk)rectOk=true;
+  }else{
+    fb.className='feedback-box wrong-fb show';fb.textContent='❌ حاولي مرة أخرى! اجمعي جميع الأضلاع';
+    playWrong();document.getElementById('rectAnswer').classList.add('wrong');
+    setTimeout(()=>document.getElementById('rectAnswer').classList.remove('wrong'),600);
+  }
+}
+
+function showBonusSection(){
+  playChime();
+  document.getElementById('bonusSection').style.display='block';
+  document.getElementById('goBonusBtn').style.display='none';
+  setTimeout(()=>document.getElementById('bonusSection').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+let bonusOk=false;
+function checkBonusAnswer(){
+  const val=parseInt(document.getElementById('bonusAnswer').value);
+  const fb=document.getElementById('bonusFeedback');
+  if(val===24){
+    fb.className='feedback-box correct-fb show';fb.textContent='🌟 رائع! المحيط = ٢٤ سم!';
+    playSuccess();burst(['🌟','💫','⭐','🌺','🎉'],20);
+    document.getElementById('bonusSolution').classList.add('show');
+    document.getElementById('bonusAnswer').classList.add('correct');
+    document.getElementById('finalStarRow').style.display='block';
+    document.querySelectorAll('.progress-bar-fill').forEach(b=>b.style.width='100%');
+    if(!bonusOk)bonusOk=true;
+  }else{
+    fb.className='feedback-box wrong-fb show';fb.textContent='❌ تذكري: ٢ × (الطول + العرض)';
+    playWrong();document.getElementById('bonusAnswer').classList.add('wrong');
+    setTimeout(()=>document.getElementById('bonusAnswer').classList.remove('wrong'),600);
+  }
+}
+</script>
+</body>
+</html>
